@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发展党员全流程管理 - 架构图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: #fff;
+            text-align: center;
+            padding: 24px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 4px;
+        }
+
+        .header p {
+            margin-top: 8px;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Column headers */
+        .col-headers {
+            display: grid;
+            grid-template-columns: 100px 220px 360px 220px 280px;
+            border-bottom: 2px solid #1a237e;
+            background: #e8eaf6;
+        }
+
+        .col-header {
+            padding: 12px 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            color: #1a237e;
+            border-right: 1px solid #c5cae9;
+        }
+
+        .col-header:last-child {
+            border-right: none;
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .col-header small {
+            display: block;
+            font-weight: 400;
+            font-size: 11px;
+            color: #5c6bc0;
+            margin-top: 2px;
+        }
+
+        /* Main content area */
+        .flow-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        /* Stage labels (left side) */
+        .stage-labels {
+            width: 100px;
+            flex-shrink: 0;
+        }
+
+        .stage-label {
+            writing-mode: vertical-lr;
+            text-orientation: mixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            padding: 12px 4px;
+            letter-spacing: 2px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .stage-1 { background: #1565c0; }
+        .stage-2 { background: #2e7d32; }
+        .stage-3 { background: #ef6c00; }
+        .stage-4 { background: #6a1b9a; }
+        .stage-5 { background: #c62828; }
+
+        /* Flow area */
+        .flow-area {
+            flex: 1;
+            position: relative;
+        }
+
+        .flow-section {
+            border-bottom: 2px dashed #ccc;
+            padding: 20px 15px;
+            position: relative;
+        }
+
+        .flow-section:last-child {
+            border-bottom: none;
+        }
+
+        /* Flow rows */
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin: 10px 0;
+            gap: 8px;
+            flex-wrap: nowrap;
+            position: relative;
+        }
+
+        .flow-row.centered {
+            justify-content: center;
+        }
+
+        /* Node styles */
+        .node {
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: center;
+            position: relative;
+            min-width: 120px;
+            max-width: 200px;
+            line-height: 1.4;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: default;
+        }
+
+        .node:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Process node - rectangle */
+        .node-process {
+            background: #e3f2fd;
+            border: 2px solid #1565c0;
+            color: #0d47a1;
+            border-radius: 6px;
+        }
+
+        .node-process.highlight {
+            background: #fff9c4;
+            border-color: #f9a825;
+            color: #e65100;
+        }
+
+        /* Decision node - diamond shape simulated */
+        .node-decision {
+            background: #fff9c4;
+            border: 2px solid #f9a825;
+            color: #e65100;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            padding: 20px 30px;
+            min-width: 140px;
+            font-size: 11px;
+        }
+
+        /* Diamond container for better layout */
+        .diamond-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .diamond {
+            width: 130px;
+            height: 70px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .diamond-inner {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #fff9c4;
+            border: 2px solid #f9a825;
+            transform: rotate(45deg) scale(0.7);
+            border-radius: 4px;
+        }
+
+        .diamond-text {
+            position: relative;
+            z-index: 1;
+            font-size: 10px;
+            color: #e65100;
+            text-align: center;
+            line-height: 1.3;
+            font-weight: 500;
+        }
+
+        /* Start/End node */
+        .node-terminal {
+            background: linear-gradient(135deg, #c62828, #e53935);
+            color: #fff;
+            border-radius: 20px;
+            border: none;
+            font-weight: 600;
+        }
+
+        /* Committee node */
+        .node-committee {
+            background: #fce4ec;
+            border: 2px solid #c62828;
+            color: #b71c1c;
+        }
+
+        /* Branch node */
+        .node-branch {
+            background: #e8f5e9;
+            border: 2px solid #2e7d32;
+            color: #1b5e20;
+        }
+
+        /* Employee node */
+        .node-employee {
+            background: #e3f2fd;
+            border: 2px solid #1565c0;
+            color: #0d47a1;
+        }
+
+        /* Capability node */
+        .node-capability {
+            background: #fff3e0;
+            border: 2px dashed #ef6c00;
+            color: #e65100;
+            font-size: 10px;
+            min-width: 100px;
+            padding: 4px 8px;
+        }
+
+        .node-number {
+            display: inline-block;
+            background: #1a237e;
+            color: #fff;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 11px;
+            line-height: 20px;
+            text-align: center;
+            margin-right: 4px;
+            font-weight: 700;
+        }
+
+        /* Arrows */
+        .arrow {
+            color: #666;
+            font-size: 18px;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+
+        .arrow-down {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            margin: 4px 0;
+            font-weight: bold;
+        }
+
+        /* Connector lines using SVG overlay */
+        .connector {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 18px;
+            color: #999;
+        }
+
+        /* Micro capabilities sidebar */
+        .capabilities-panel {
+            width: 280px;
+            flex-shrink: 0;
+            background: #fff8e1;
+            border-left: 2px solid #ffb74d;
+            padding: 20px 16px;
+        }
+
+        .cap-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #e65100;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ffb74d;
+        }
+
+        .cap-item {
+            margin-bottom: 14px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 8px;
+            border-left: 4px solid #ef6c00;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .cap-item .cap-num {
+            display: inline-block;
+            background: #ef6c00;
+            color: #fff;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 22px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+
+        .cap-item .cap-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .cap-item .cap-desc {
+            color: #666;
+            margin-top: 4px;
+            font-size: 11px;
+        }
+
+        .cap-item .cap-tag {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .tag-self {
+            background: #e8eaf6;
+            color: #1a237e;
+        }
+
+        .tag-existing {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        /* Description panel */
+        .desc-panel {
+            padding: 16px 20px;
+            background: #f5f5f5;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .desc-panel h3 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .desc-panel p {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .desc-panel ul {
+            margin-top: 8px;
+            padding-left: 20px;
+        }
+
+        .desc-panel ul li {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        /* Responsive grid for flow */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr 200px;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .flow-grid-4 {
+            display: grid;
+            grid-template-columns: 180px 1fr 1fr 180px;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .col-employee { grid-column: 1; }
+        .col-branch { grid-column: 2; }
+        .col-committee { grid-column: 3; }
+
+        /* Section titles */
+        .section-title {
+            position: absolute;
+            left: -90px;
+            top: 50%;
+            transform: translateY(-50%) rotate(-90deg);
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            color: #666;
+        }
+
+        /* Vertical flow wrapper */
+        .vflow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Horizontal flow */
+        .hflow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        /* Three column layout */
+        .three-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .three-col > div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Footer */
+        .footer {
+            background: #f5f5f5;
+            padding: 16px;
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* SVG Flow diagram styles */
+        .svg-container {
+            width: 100%;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        svg text {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 20px;
+            padding: 12px 20px;
+            background: #fafafa;
+            border-bottom: 1px solid #e0e0e0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .legend-box {
+            width: 24px;
+            height: 16px;
+            border-radius: 3px;
+            border: 2px solid;
+        }
+
+        .legend-diamond {
+            width: 16px;
+            height: 16px;
+            transform: rotate(45deg) scale(0.8);
+            border-radius: 2px;
+            border: 2px solid;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>发展党员全流程管理</h1>
+        <p>党员发展全生命周期流程架构图 | 智能化集中运营平台</p>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-box" style="background: #e3f2fd; border-color: #1565c0;"></div>
+            <span>员工侧（非党员）</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-box" style="background: #e8f5e9; border-color: #2e7d32;"></div>
+            <span>支部侧（支部书记、组织委员、党务人员）</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-box" style="background: #fce4ec; border-color: #c62828;"></div>
+            <span>党委侧（党建部代办）</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-diamond" style="background: #fff9c4; border-color: #f9a825;"></div>
+            <span>条件判断 / 审核</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-box" style="background: #fff3e0; border-color: #ef6c00; border-style: dashed;"></div>
+            <span>微能力调用</span>
+        </div>
+    </div>
+
+    <div class="flow-content">
+        <!-- Stage labels -->
+        <div class="stage-labels">
+            <div class="stage-label stage-1" style="height: 200px;">入党申请阶段</div>
+            <div class="stage-label stage-2" style="height: 380px;">入党积极分子确定和培养</div>
+            <div class="stage-label stage-3" style="height: 420px;">发展对象的确定和考察</div>
+            <div class="stage-label stage-4" style="height: 400px;">预备党员的接收</div>
+            <div class="stage-label stage-5" style="height: 380px;">预备党员教育考察和转正</div>
+        </div>
+
+        <!-- Main flow area -->
+        <div class="flow-area" style="padding: 0 10px;">
+
+            <!-- ========== Stage 1: 入党申请阶段 ========== -->
+            <div class="flow-section" style="min-height: 200px;">
+                <div class="three-col">
+                    <div>
+                        <div class="node node-employee">
+                            <span class="node-number">1</span>递交入党申请书
+                        </div>
+                    </div>
+                    <div>
+                        <div class="hflow">
+                            <div class="node node-capability">材料审核<br>调用微能力1, 2</div>
+                            <span class="arrow">→</span>
+                            <div class="node node-branch">
+                                <span class="node-number">2</span>组织派人谈话
+                                <div style="font-size:10px;color:#666;margin-top:2px;">支部书记/组织委员</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓</div>
+
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="node node-capability" style="margin-bottom:6px;">递交申请书半年以上<br>调用微能力3</div>
+                    </div>
+                    <div></div>
+                </div>
+            </div>
+
+            <!-- ========== Stage 2: 入党积极分子确定和培养 ========== -->
+            <div class="flow-section" style="min-height: 380px;">
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="hflow">
+                            <div class="node node-branch">
+                                <span class="node-number">3</span>推荐入党积极分子
+                                <div style="font-size:10px;color:#666;margin-top:2px;">座谈、支委会研究</div>
+                            </div>
+                            <span class="arrow">→</span>
+                            <div class="node node-capability">相关记录审核</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="node node-committee">
+                            <span class="node-number">4</span>党委备案
+                            <div style="font-size:10px;color:#666;margin-top:2px;">党委会</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow-down">↓ 批复通知（调用微能力3）</div>
+
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="node node-branch">
+                            <span class="node-number">5</span>支部指定培养联系人
+                            <div style="font-size:10px;color:#666;margin-top:2px;">支委会讨论</div>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓ 审核记录·启动培养考察（调用微能力4）</div>
+
+                <div class="three-col">
+                    <div>
+                        <div class="node node-employee">
+                            <span class="node-number">6</span>每季度递交1次<br>思想汇报
+                        </div>
+                        <div class="node node-capability" style="margin-top:6px;">材料审核<br>调用微能力1, 2</div>
+                    </div>
+                    <div>
+                        <div class="node node-branch" style="margin-top:20px;">
+                            <span class="node-number">7</span>培养教育专题
+                            <div style="font-size:10px;color:#666;margin-top:2px;">半年1次考察·支部书记</div>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓ 入党积极分子培养1年以上（调用微能力3）</div>
+            </div>
+
+            <!-- ========== Stage 3: 发展对象的确定和考察 ========== -->
+            <div class="flow-section" style="min-height: 420px;">
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="hflow">
+                            <div class="node node-branch">
+                                <span class="node-number">8</span>确定发展对象
+                                <div style="font-size:10px;color:#666;margin-top:2px;">座谈、支委会研究</div>
+                            </div>
+                            <span class="arrow">→</span>
+                            <div class="node node-capability">审核记录<br>调用微能力4</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="node node-committee">
+                            <span class="node-number">9</span>党委备案
+                            <div style="font-size:10px;color:#666;margin-top:2px;">党委会</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow-down">↓ 批复通知（调用微能力3）</div>
+
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="node node-branch">
+                            <span class="node-number">10</span>支部确定入党介绍人
+                            <div style="font-size:10px;color:#666;margin-top:2px;">支委会讨论</div>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓ 审核记录·启动政审、培训（调用微能力4）</div>
+
+                <div class="three-col">
+                    <div>
+                        <div class="node node-employee" style="font-size:11px;">
+                            配合政治审查、<br>参加集中培训
+                        </div>
+                    </div>
+                    <div>
+                        <div class="node node-branch">
+                            <span class="node-number" style="font-size:9px;">11-1</span>开展政治审查
+                            <div style="font-size:10px;color:#666;margin-top:2px;">支部书记/组织委员</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="node node-committee">
+                            <span class="node-number" style="font-size:9px;">11-2</span>开展集中培训
+                            <div style="font-size:10px;color:#666;margin-top:2px;">党建部代办</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="three-col" style="margin-top: 8px;">
+                    <div></div>
+                    <div>
+                        <div class="hflow">
+                            <div class="node node-capability">材料审核<br>调用微能力1, 2</div>
+                            <div class="node node-capability">培训考通过<br>调用微能力3</div>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓</div>
+
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="node node-branch">
+                            <span class="node-number">12</span>综合审查，形成审议报告
+                            <div style="font-size:10px;color:#666;margin-top:2px;">支委会</div>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓ 审议通过（调用微能力1, 4）</div>
+            </div>
+
+            <!-- ========== Stage 4: 预备党员的接收 ========== -->
+            <div class="flow-section" style="min-height: 400px;">
+                <div class="three-col">
+                    <div></div>
+                    <div></div>
+                    <div>
+                        <div class="node node-committee">
+                            <span class="node-number">13</span>党委预审
+                            <div style="font-size:10px;color:#666;margin-top:2px;">党委会</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow-down">↓ 批复通知（调用微能力3）</div>
+
+                <div class="three-col">
+                    <div>
+                        <div class="node node-employee">
+                            <span class="node-number">15</span>填写入党志愿书
+                        </div>
+                    </div>
+                    <div>
+                        <div class="node node-branch">
+                            <span class="node-number">14</span>支部领取并辅导<br>填写入党志愿书
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="three-col" style="margin-top: 6px;">
+                    <div>
+                        <div class="node node-capability">材料审核<br>调用微能力1, 2</div>
+                    </div>
+                    <div></div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓</div>
+
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="hflow">
+                            <div class="node node-branch">
+                                <span class="node-number">16</span>支部大会讨论，<br>形成决议
+                                <div style="font-size:10px;color:#666;margin-top:2px;">党员大会</div>
+                            </div>
+                            <span class="arrow">→</span>
+                            <div class="node node-capability">审议通过<br>调用微能力4</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="node node-committee">
+                            <span class="node-number">17</span>党委派人谈话
+                        </div>
+                        <div class="node node-capability" style="margin-top:6px;">谈话记录<br>调用微能力1</div>
+                    </div>
+                </div>
+
+                <div class="arrow-down">↓</div>
+
+                <div class="three-col">
+                    <div>
+                        <div class="node node-employee">
+                            <span class="node-number">19</span>编入党支部和党小组，<br>入党宣誓
+                            <div style="font-size:10px;color:#666;margin-top:2px;">支部会议</div>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="arrow" style="font-size:14px;">← 批复通知（调用微能力3）←</span>
+                    </div>
+                    <div>
+                        <div class="node node-committee">
+                            <span class="node-number">18</span>党委审批
+                            <div style="font-size:10px;color:#666;margin-top:2px;">党委会</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow-down">↓ 审核记录·继续培养（调用微能力4）</div>
+            </div>
+
+            <!-- ========== Stage 5: 预备党员教育考察和转正 ========== -->
+            <div class="flow-section" style="min-height: 380px;">
+                <div class="three-col">
+                    <div>
+                        <div class="node node-employee">
+                            <span class="node-number">20</span>每季度递交1次<br>思想汇报
+                        </div>
+                        <div class="node node-capability" style="margin-top:6px;">材料审核<br>调用微能力1, 2</div>
+                    </div>
+                    <div>
+                        <div class="node node-branch">
+                            <span class="node-number">21</span>继续教育培养
+                            <div style="font-size:10px;color:#666;margin-top:2px;">每季度1次考察·支部书记</div>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓ 预备考察满1年（调用微能力3）</div>
+
+                <div class="three-col">
+                    <div>
+                        <div class="node node-employee">
+                            <span class="node-number">22</span>递交转正申请书
+                        </div>
+                        <div class="node node-capability" style="margin-top:6px;">材料审核<br>调用微能力1, 2</div>
+                    </div>
+                    <div></div>
+                    <div></div>
+                </div>
+
+                <div class="arrow-down">↓</div>
+
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="hflow">
+                            <div class="node node-branch">
+                                <span class="node-number">23</span>支部大会讨论，<br>形成决议
+                                <div style="font-size:10px;color:#666;margin-top:2px;">党员大会</div>
+                            </div>
+                            <span class="arrow">→</span>
+                            <div class="node node-capability">审议通过<br>调用微能力4</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="node node-committee">
+                            <span class="node-number">24</span>党委审批
+                            <div style="font-size:10px;color:#666;margin-top:2px;">党委会</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arrow-down">↓ 批复通知（调用微能力3）</div>
+
+                <div class="three-col">
+                    <div></div>
+                    <div>
+                        <div class="node node-terminal">
+                            <span class="node-number" style="background:#fff;color:#c62828;">25</span>材料归档
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Micro Capabilities Panel -->
+        <div class="capabilities-panel">
+            <div class="cap-title">微能力</div>
+
+            <div class="cap-item">
+                <div>
+                    <span class="cap-num">1</span>
+                    <span class="cap-label">材料合规性审核</span>
+                </div>
+                <div class="cap-desc">智能体 - 对申请材料进行自动化合规性检查与审核</div>
+                <span class="cap-tag tag-self">自研</span>
+            </div>
+
+            <div class="cap-item">
+                <div>
+                    <span class="cap-num">2</span>
+                    <span class="cap-label">OCR图像识别</span>
+                </div>
+                <div class="cap-desc">智能体 - 对纸质材料进行图像识别与数字化处理</div>
+                <span class="cap-tag tag-existing">现有调用</span>
+            </div>
+
+            <div class="cap-item">
+                <div>
+                    <span class="cap-num">3</span>
+                    <span class="cap-label">工单流转判断</span>
+                </div>
+                <div class="cap-desc">时限、绩效、违纪违规行为等条件判断与流程流转</div>
+                <span class="cap-tag tag-self">自研</span>
+            </div>
+
+            <div class="cap-item">
+                <div>
+                    <span class="cap-num">4</span>
+                    <span class="cap-label">支部"三会一课"助手</span>
+                </div>
+                <div class="cap-desc">智能体 - 辅助支部会议记录、决议生成等工作</div>
+                <span class="cap-tag tag-existing">现有调用</span>
+            </div>
+
+            <div style="margin-top: 24px; padding: 12px; background: #fff; border-radius: 8px; border: 1px solid #e0e0e0;">
+                <h4 style="font-size: 13px; color: #333; margin-bottom: 8px;">平台建设说明</h4>
+                <p style="font-size: 11px; color: #666; line-height: 1.8;">
+                    为实现"发展党员全流程管理"的集中化运营，由党建工作部发展党员专员召集部分专职党务人员、数智化开发人员等共同组成蜂窝小组，固化流程，形成各项微能力。
+                </p>
+                <ul style="font-size: 11px; color: #666; line-height: 1.8; padding-left: 16px; margin-top: 8px;">
+                    <li><strong>党建部发展党员专员</strong>对全流程以及最终结果负总责，统筹协调蜂窝小组成员定期复盘，及时优化调整流程缺陷及智能体的能力。</li>
+                    <li><strong>专职党务人员</strong>对负责穿越的流程环节、智能体等审核把关，及时提出优化改进建议，确保相关环节的质量。</li>
+                    <li><strong>数智化开发人员</strong>负责流程中所需的自研智能体开发，打造现有智能体调用接口等，根据实际需求实时调整，确保微能力正常使用。</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note at bottom -->
+    <div class="desc-panel">
+        <h3>说明</h3>
+        <p>
+            "发展党员全流程管理"将作为一个大的智能体呈现，其中嵌入其他功能类智能体（如材料规范性审核、OCR图像识别、"三会一课"小助手、工单流条件判断等）作为微能力呈现，采取现有智能体调用或自主研发方式进行综合展现。
+        </p>
+    </div>
+
+    <div class="footer">
+        发展党员全流程管理架构图 &copy; 2024 | 党建工作部
+    </div>
+</div>
+
+</body>
+</html>
